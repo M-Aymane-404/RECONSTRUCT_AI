@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RECONSTRUCT AI — Jeu d’assemblage</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0e151a;color:#e6f0f3;font:15px system-ui,sans-serif}main{max-width:1260px;margin:auto;padding:28px}header{display:flex;justify-content:space-between;align-items:center;gap:16px;border-bottom:1px solid #32434c;padding-bottom:20px}h1{font-size:22px;margin:0}h2{font-size:19px;margin:0 0 12px}p{line-height:1.45}small,.muted{color:#a6b8c2}button,select,input{font:inherit;color:inherit;background:#16242c;border:1px solid #46606c;border-radius:6px;padding:8px}button,select{cursor:pointer}button[aria-pressed=true]{background:#b8ffdd;color:#10241e;border-color:#b8ffdd}.layout{display:grid;grid-template-columns:368px 1fr;gap:20px;margin-top:20px}.panel{padding:18px;background:#121e25;border:1px solid #293e49;border-radius:10px}fieldset{border:0;margin:12px 0;padding:0}legend{font-weight:700;margin-bottom:8px}.fields{display:grid;grid-template-columns:1fr 1fr;gap:8px}label{display:grid;gap:3px;font-size:12px;color:#c0d2dc}input[type=number]{width:100%}.view{position:relative;background:#0a1116;border-radius:8px;overflow:hidden}canvas{width:100%;height:365px;display:block;touch-action:none;cursor:grab}.bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}.result{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}.card{background:#192a34;padding:12px;border-radius:8px}.good{color:#a5f8cf}.warn{color:#ffce82}.bad{color:#ffa495}.note{font-size:13px}#error{color:#ffa495} @media(max-width:850px){.layout{grid-template-columns:1fr}header{align-items:start;flex-direction:column}canvas{height:285px}} @media(max-width:450px){main{padding:12px}.result{grid-template-columns:1fr}}
+
+:root{color-scheme:dark;--bg:#080e19;--panel:#111c2b;--line:#26364a;--accent:#59e4c2;--muted:#91a5bb}body{background:radial-gradient(ellipse at 80% 0%,#142d41 0%,#080e19 55%);font-family:Inter,system-ui,sans-serif;color:#edf5ff}main{max-width:1440px;padding:30px 36px}header{padding:0 0 22px;border-color:var(--line)}.brand{display:flex;align-items:center;gap:13px}.logo{width:48px;height:48px;border:1px solid #59e4c280;border-radius:14px;display:grid;place-items:center;background:#123b3e;color:var(--accent)}h1{font-size:23px;letter-spacing:1.2px}h1 span{color:var(--accent)}small,.muted{color:var(--muted)}.eyebrow{font-size:10px;font-weight:700;letter-spacing:2px;color:var(--accent);text-transform:uppercase}.hero{display:flex;justify-content:space-between;align-items:end;gap:20px;padding:30px 0 22px}.hero h2{font-size:clamp(26px,4vw,40px);letter-spacing:-1.6px;line-height:1.12;margin:8px 0}.hero p{color:var(--muted);margin:0;max-width:650px}.tag{border:1px solid #35534f;background:#14322f;color:#83e9cf;border-radius:20px;padding:8px 12px;font-size:11px;white-space:nowrap}.layout{grid-template-columns:340px minmax(0,1fr);gap:18px;margin-top:12px;align-items:start}.panel{background:linear-gradient(145deg,#142132,#101a29);border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:0 18px 45px #0003}.panel h2{font-size:17px;letter-spacing:-.3px}.panelhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}.panelhead h2{margin:0}.index{font-size:11px;color:var(--accent);letter-spacing:1px;font-weight:700}fieldset{border-top:1px solid var(--line);margin:18px 0;padding:10px 0 0}legend{color:#dbe8f5;font-size:13px;padding-right:10px}.fields{gap:10px}label{color:#a9bdd0;font-size:11px;letter-spacing:.1px}input,select,button{background:#0b1422;border:1px solid #34465c;border-radius:8px;padding:10px;color:#e6f1fb}input:focus,select:focus,button:focus-visible{outline:2px solid #59e4c2;outline-offset:2px}button{font-size:12px;font-weight:650;transition:background .15s,border-color .15s}button:hover:not(:disabled){border-color:var(--accent)}button:disabled{opacity:.4;cursor:not-allowed}button[aria-pressed=true],#download{background:var(--accent);color:#072820;border-color:var(--accent)}#download{width:100%;margin-top:10px}.view{border:1px solid #293e53;background:radial-gradient(ellipse at center,#1c3448,#0a1320 72%);border-radius:13px}canvas{height:430px}.view:after{content:'X / Y  ·  mm';position:absolute;bottom:12px;right:13px;color:#8298ab;font:10px monospace;pointer-events:none}.bar{gap:7px}.result{gap:12px}.card{border:1px solid #304258;background:#0c1726;border-radius:12px;padding:16px;line-height:1.7;font-size:13px}.card strong{font-size:14px}.card p{margin:7px 0}.good{color:#59e4c2}.warn{color:#ffd18b}.bad{color:#ff978f}#scene{background:#0b1522;padding:12px;border-radius:8px;font-family:monospace;color:#c6d9ec;line-height:1.65}.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:18px}.steps button{text-align:left;padding:12px;background:#111e2d;min-height:65px}.steps button b{display:block;font-size:13px;margin:3px 0}.steps button span{font-size:10px;color:inherit;opacity:.7}.steps button.active{border-color:var(--accent);background:#163631;color:#aaf6e2}.notice{border-left:2px solid #657f9b;padding:10px 12px;background:#142335;border-radius:4px;font-size:12px;color:#aebfd2;margin:16px 0 0}.footer{margin-top:22px;padding:14px 0;border-top:1px solid var(--line);display:flex;justify-content:space-between;color:var(--muted);font-size:11px}.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0 16px}.kpi{background:#0b1625;border:1px solid #283a4e;border-radius:10px;padding:12px}.kpi span{font-size:10px;color:#9bb0c5;display:block}.kpi strong{font-size:19px;display:block;margin-top:5px;letter-spacing:-.5px}.measurebox{border-top:1px solid var(--line);padding-top:16px;margin-top:20px}#measure{line-height:1.7}.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:11px;color:#a8bbce;margin:12px 0}.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}.legend span:nth-child(1) .dot{background:#779cb6}.legend span:nth-child(2) .dot{background:#efb269}.legend span:nth-child(3) .dot{background:#59e4c2}@media(max-width:900px){main{padding:20px}.layout{grid-template-columns:1fr}.hero{align-items:start;flex-direction:column}.panel:first-child{order:2}canvas{height:340px}}@media(max-width:480px){main{padding:12px}.steps{gap:5px}.steps button{padding:8px}.kpis{grid-template-columns:1fr}.hero h2{font-size:28px}.footer{display:block}}
+</style>
+<main>
+<header><div class="brand"><div class="logo"><svg width="30" height="30" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M16 3 28 10v12l-12 7L4 22V10zM4 10l12 7 12-7M16 17v12M10 6.5l12 7"/></svg></div><div><h1>RECONSTRUCT <span>AI</span></h1><small>Industrial Repair Studio / 01</small></div></div>
+<label>Jeu de données synthétique<select id="preset"><option value="guide">Copie incertaine, variante robuste</option><option value="stable">Copie déjà robuste</option><option value="tight">Tolérances incompatibles</option><option value="grid">Aucune cote sur la grille</option></select></label></header>
+<section class="hero"><div><div class="eyebrow">Industrie 5.0 / Engineering workspace</div><h2>Réparer avec confiance.</h2><p>Détectez un risque d’assemblage, explorez les tolérances et calculez une alternative dimensionnelle avant fabrication.</p></div><span class="tag">● PoC local · Données synthétiques</span></section><div class="layout"><section class="panel"><div class="panelhead"><h2>Cotes et tolérances</h2><span class="index">01 / INPUT</span></div>
+<form id="settings"></form><p id="error" role="alert"></p>
+<div class="measurebox"><h2>Mesure à prioriser</h2><div id="measure" class="note" aria-live="polite"></div>
+<form id="reading" class="fields"><label>Axe à remesurer<select id="reading-axis"><option value="width">Largeur</option><option value="height">Hauteur</option></select></label><label>Lecture simulée (mm)<input id="reading-value" type="number" step="0.001" required></label><button>Appliquer la lecture</button></form><p id="reading-status" class="note" role="status"></p></div>
+<div class="bar"><button id="download">Exporter le diagnostic JSON</button></div></section>
+<section class="panel"><div class="panelhead"><h2>Assemblage 3D</h2><span class="index">02 / STUDIO</span></div><div class="steps"><button data-jump="nominal"><span>01 / Référence</span><b>Observer</b>Copie nominale</button><button data-jump="witness"><span>02 / Analyse</span><b>Tester</b>Cas défavorable</button><button data-jump="proposal"><span>03 / Solution</span><b>Optimiser</b>Variante proposée</button></div><div class="kpis" id="kpis"></div>
+<div class="bar" id="modes"><button data-mode="nominal">Copie nominale</button><button data-mode="witness">Cas défavorable</button><button data-mode="proposal">Variante proposée</button></div>
+<div class="view"><canvas id="canvas" tabindex="0" aria-label="Vue 3D. Flèches pour pivoter, plus et moins pour zoomer."></canvas></div>
+<div class="legend"><span><i class="dot"></i>Logement</span><span><i class="dot"></i>Copie</span><span><i class="dot"></i>Variante</span></div><p id="scene" class="note"></p><small>Glisser pour pivoter. Molette pour zoomer. Orange ou rouge pour la copie, vert pour la variante. Les seuils concernent le jeu total sur chaque axe.</small>
+<div class="result" id="output" aria-live="polite"></div><p class="notice">Modèle géométrique à deux axes. La résistance, la trajectoire d’insertion et la conformité en service exigent une validation distincte.</p></section></div>
+<footer class="footer"><span>RECONSTRUCT AI · Boost Hub / 2026</span><span>Prototype partiel — contrôle dimensionnel, pas certification mécanique</span></footer></main>
+<script>
+(function (root) {
+  'use strict';
+  const axes = ['width', 'height'];
+  const presets = {
+    guide: { width: [29700, 30300, 100, 100, 1000, 50], height: [19700, 20300, 100, 100, 1000, 50], nominal: [29700, 19600], step: 100 },
+    stable: { width: [29900, 30100, 100, 100, 1000, 50], height: [19900, 20100, 100, 100, 1000, 50], nominal: [29500, 19500], step: 100 },
+    tight: { width: [29700, 30300, 200, 100, 500, 50], height: [19900, 20100, 100, 100, 1000, 50], nominal: [29800, 19500], step: 100 },
+    grid: { width: [29900, 30100, 95, 100, 490, 50], height: [19900, 20100, 100, 100, 1000, 50], nominal: [29800, 19500], step: 100 }
+  };
+  // Tuple: opening low/high, manufacturing tolerance, minimum/maximum total clearance, measurement error.
+  function validate(input) {
+    for (const [i, key] of axes.entries()) {
+      const a = input[key];
+      if (!Array.isArray(a) || a.length !== 6 || a.some(x => !Number.isSafeInteger(x) || x < 0 || x > 100000)) throw Error('Dimensions attendues entre 0 et 100 mm.');
+      const [lo, hi, tol, min, max] = a;
+      if (lo < 1000 || lo > hi || hi - lo > 10000 || min > max || lo <= max + tol) throw Error('Bornes incohérentes ou plage de cote supérieure à 10 mm.');
+      if (!Number.isSafeInteger(input.nominal?.[i]) || input.nominal[i] <= tol || input.nominal[i] > 100000) throw Error('La cote nominale doit dépasser la tolérance et rester sous 100 mm.');
+    }
+    if (!Number.isInteger(input.step) || input.step < 10 || input.step > 10000) throw Error('Pas de fabrication entre 0,01 et 10 mm attendu.');
+  }
+
+  function evaluate(axis, part) {
+    const [lo, hi, tol, min, max] = axis;
+    const least = lo - (part + tol);
+    const most = hi - (part - tol);
+    const margin = Math.min(least - min, max - most);
+    const side = least - min <= max - most ? 'min' : 'max';
+    if (margin >= 0) return { status: 'robust', least, most, margin };
+    const status = most < min || least > max ? 'impossible' : 'uncertain';
+    return {
+      status, least, most, margin,
+      witness: { opening: side === 'min' ? lo : hi, part: side === 'min' ? part + tol : part - tol, clearance: side === 'min' ? least : most, side }
+    };
+  }
+
+  function classify(input, part) {
+    const checks = axes.map((key, i) => evaluate(input[key], part[i]));
+    const status = checks.some(c => c.status === 'impossible') ? 'impossible'
+      : checks.every(c => c.status === 'robust') ? 'robust' : 'uncertain';
+    return { part, checks, status };
+  }
+
+  function optimize(axis, step) {
+    const [lo, hi, tol, min, max] = axis;
+    const lower = hi + tol - max;
+    const upper = lo - tol - min;
+    const first = Math.ceil(lower / step);
+    const last = Math.floor(upper / step);
+    if (first > last) return null;
+    const midpoint = (lower + upper) / 2;
+    const gridIndex = Math.max(first, Math.min(last, Math.floor(midpoint / step + 0.5)));
+    return gridIndex * step;
+  }
+
+  // For a fixed nominal part, robustness is decided by membership of the
+  // measured interval in the safe interval. Count the exact possible readings
+  // that resolve an uncertain axis using only a union of integer intervals.
+  function measurement(axis, part) {
+    const [lo, hi, tol, min, max, error] = axis;
+    if (evaluate(axis, part).status !== 'uncertain') return 0;
+    const first = lo - error;
+    const last = hi + error;
+    const safeLow = part + tol + min;
+    const safeHigh = part - tol + max;
+    const possibleLow = part - tol + min;
+    const possibleHigh = part + tol + max;
+    const intervals = [
+      [first, possibleLow - error - 1],
+      [possibleHigh + error + 1, last]
+    ];
+    if (safeLow <= safeHigh && hi >= safeLow && lo <= safeHigh) {
+      const start = lo >= safeLow ? first : safeLow + error;
+      const end = hi <= safeHigh ? last : safeHigh - error;
+      intervals.push([start, end]);
+    }
+    const resolved = intervals.reduce((sum, [a, b]) => sum + Math.max(0, Math.min(last, b) - Math.max(first, a) + 1), 0);
+    return resolved / (last - first + 1);
+  }
+
+  function solve(input) {
+    validate(input);
+    const copy = classify(input, input.nominal);
+    const parts = axes.map(key => optimize(input[key], input.step));
+    const proposal = parts.includes(null) ? null : classify(input, parts);
+    const measurements = axes.map((key, i) => ({ key, fraction: measurement(input[key], input.nominal[i]) }))
+      .sort((a, b) => b.fraction - a.fraction);
+    return { copy, proposal, measurements };
+  }
+
+  if (typeof module === 'object' && module.exports) module.exports = { presets, solve, classify, evaluate, measurement };
+  else root.Reconstruct = { presets, solve, classify, evaluate, measurement };
+})(globalThis);
+
+</script><script>
+'use strict';
+const { presets, solve } = Reconstruct;
+const axes = [['width', 'Largeur'], ['height', 'Hauteur']];
+const labels = ['Ouverture min.', 'Ouverture max.', 'Tolérance de la pièce ±', 'Jeu total min.', 'Jeu total max.', 'Erreur de mesure ±'];
+const byId = id => document.getElementById(id);
+const mm = v => (v / 1000).toFixed(3).replace('.', ',');
+const form = byId('settings');
+let input, result, mode = 'witness', selected = 'guide';
+let yaw = -0.48, tilt = 0.34, zoom = 1, pointer;
+const canvas = byId('canvas');
+const ctx = canvas.getContext('2d');
+
+function field(id, label, value) {
+  return '<label>' + label + '<input id="' + id + '" type="number" step="0.001" min="0" max="100" required value="' + (value / 1000) + '"></label>';
+}
+function load(name) {
+  selected = name;
+  byId('reading-status').textContent = '';
+  const p = presets[name];
+  form.innerHTML = axes.map(([key, label], i) => '<fieldset><legend>' + label + '</legend><div class="fields">' +
+    p[key].map((v, index) => field(key + index, labels[index], v)).join('') +
+    field('nominal' + i, 'Cote de la copie', p.nominal[i]) + '</div></fieldset>').join('') +
+    field('step', 'Pas de fabrication', p.step);
+  mode = 'witness';
+  update();
+}
+function update() {
+  try {
+    const read = id => {
+      const v = byId(id).valueAsNumber;
+      if (!Number.isFinite(v) || Math.abs(v * 1000 - Math.round(v * 1000)) > 1e-7) throw Error('Saisir les cotes à 0,001 mm près.');
+      return Math.round(v * 1000);
+    };
+    input = Object.fromEntries(axes.map(([key]) => [key, labels.map((_, i) => read(key + i))]));
+    input.nominal = [read('nominal0'), read('nominal1')];
+    input.step = read('step');
+    result = solve(input);
+    byId('error').textContent = '';
+  } catch (error) {
+    result = null;
+    byId('error').textContent = error.message;
+  }
+  render();
+}
+const statuses = { robust: ['Compatible sur toutes les bornes', 'good'], uncertain: ['Compatibilité indéterminée', 'warn'], impossible: ['Incompatible sur au moins un axe', 'bad'] };
+function card(title, model) {
+  if (!model) return '<div class="card"><strong>' + title + '</strong><p class="bad">Aucune variante robuste sur la grille</p></div>';
+  const [label, css] = statuses[model.status];
+  return '<div class="card"><strong>' + title + ' · ' + model.part.map(mm).join(' × ') + ' mm</strong><p class="' + css + '">' + label + '</p>' +
+    model.checks.map((c, i) => '<div>' + axes[i][1] + ' · jeu [' + mm(c.least) + ' ; ' + mm(c.most) + '] mm</div>').join('') + '</div>';
+}
+function render() {
+  if (mode === 'proposal' && !result?.proposal) mode = 'witness';
+  for (const button of byId('modes').children) {
+    button.disabled = !result || (button.dataset.mode === 'proposal' && !result.proposal);
+    button.setAttribute('aria-pressed', button.dataset.mode === mode);
+  }
+  byId('download').disabled = !result;
+  byId('output').innerHTML = result ? card('Copie', result.copy) + card('Variante', result.proposal) : '';
+  byId('measure').innerHTML = result ? result.measurements.map(m =>
+    '<div>' + axes.find(([key]) => key === m.key)[1] + ' · ' + (100 * m.fraction).toFixed(1).replace('.', ',') + ' % des lectures résolvent cet axe</div>').join('') +
+    '<p class="muted">Part des lectures entières possibles, sans modèle de probabilité. À mesurer en priorité si le gain est positif et que la copie doit être conservée.</p>' : '';
+  document.querySelectorAll('[data-jump]').forEach(b=>{b.classList.toggle('active',b.dataset.jump===mode);b.disabled=!result||(b.dataset.jump==='proposal'&&!result.proposal)});
+  const kpi=byId('kpis'); kpi.innerHTML=result?'<div class="kpi"><span>Jeu minimal · copie</span><strong class="'+(result.copy.checks[0].least<0?'bad':'')+'">'+mm(result.copy.checks[0].least)+' mm</strong></div><div class="kpi"><span>Largeur proposée</span><strong class="good">'+(result.proposal?mm(result.proposal.part[0])+' mm':'—')+'</strong></div><div class="kpi"><span>Axes robustes · variante</span><strong>'+ (result.proposal?result.proposal.checks.filter(c=>c.status==='robust').length:0)+'/2</strong></div>':'';
+  draw();
+}
+document.querySelectorAll('[data-jump]').forEach(b=>b.addEventListener('click',()=>{mode=b.dataset.jump;render()}));
+
+function draw() {
+  const width = canvas.clientWidth;
+  const height = canvas.clientHeight;
+  const dpr = window.devicePixelRatio || 1;
+  canvas.width = width * dpr;
+  canvas.height = height * dpr;
+  ctx.scale(dpr, dpr);
+  byId('scene').textContent = '';
+  if (!result) return;
+  const model = mode === 'proposal' && result.proposal ? result.proposal : result.copy;
+  const opening = axes.map(([key], i) => mode === 'witness' && model.checks[i].witness ? model.checks[i].witness.opening : (input[key][0] + input[key][1]) / 2);
+  const part = model.part.map((value, i) => mode === 'witness' && model.checks[i].witness ? model.checks[i].witness.part : value);
+  const [w, h] = opening.map(x => x / 1000);
+  const [pw, ph] = part.map(x => x / 1000);
+  const scale = Math.min(width, height) * zoom / (Math.max(w, h, pw, ph) + 34);
+  ctx.strokeStyle='#30475b55';ctx.lineWidth=0.7;for(let x=0;x<width;x+=28){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,height);ctx.stroke()}for(let y=0;y<height;y+=28){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(width,y);ctx.stroke()}
+  const faces = [];
+  function project([x, y, z]) {
+    const rx = x * Math.cos(yaw) - z * Math.sin(yaw);
+    const rz = x * Math.sin(yaw) + z * Math.cos(yaw);
+    return [width / 2 + rx * scale, height / 2 - (y * Math.cos(tilt) - rz * Math.sin(tilt)) * scale, y * Math.sin(tilt) + rz * Math.cos(tilt)];
+  }
+  function box(x, y, z, dx, dy, dz, color) {
+    const vertices = [[x,y,z],[x+dx,y,z],[x+dx,y+dy,z],[x,y+dy,z],
+      [x,y,z+dz],[x+dx,y,z+dz],[x+dx,y+dy,z+dz],[x,y+dy,z+dz]].map(project);
+    const surfaces = [[0,1,2,3],[4,7,6,5],[0,4,5,1],[3,2,6,7],[1,5,6,2],[0,3,7,4]];
+    surfaces.forEach((f, i) => {
+      const points = f.map(index => vertices[index]);
+      const [a,b,c] = points;
+      if ((b[0]-a[0])*(c[1]-a[1]) - (b[1]-a[1])*(c[0]-a[0]) > 0)
+        faces.push({ points, depth: points.reduce((sum, p) => sum + p[2], 0) / 4, color: color[i % 3] });
+    });
+  }
+  const steel = ['#334f60','#64869a','#456679'];
+  box(-w/2-3, -h/2-3, -9, 3, h+6, 12, steel);
+  box(w/2, -h/2-3, -9, 3, h+6, 12, steel);
+  box(-w/2, -h/2-3, -9, w, 3, 12, steel);
+  box(-w/2, h/2, -9, w, 3, 12, steel);
+  const canFit = pw <= w && ph <= h;
+  const palette = mode === 'proposal' ? ['#227e62','#8aebbc','#50af8b'] : canFit ? ['#a65a2c','#ffc981','#ed9b4f'] : ['#963e37','#ff9887','#df6655'];
+  box(-pw/2, -ph/2, canFit ? -2 : 4, pw, ph, 11, palette);
+  for (const face of faces.sort((a, b) => a.depth - b.depth)) {
+    ctx.beginPath();
+    face.points.forEach(([x,y], i) => i ? ctx.lineTo(x,y) : ctx.moveTo(x,y));
+    ctx.closePath();
+    ctx.fillStyle = face.color; ctx.fill();
+    ctx.strokeStyle = '#0d1923'; ctx.stroke();
+  }
+  byId('scene').textContent = 'Ouverture ' + opening.map(mm).join(' × ') + ' mm · Pièce ' + part.map(mm).join(' × ') +
+    ' mm · Jeux ' + opening.map((x, i) => mm(x - part[i])).join(' et ') + ' mm' + (canFit ? '' : ' · Interférence dimensionnelle');
+}
+byId('preset').addEventListener('change', e => load(e.target.value));
+form.addEventListener('input', update);
+form.addEventListener('submit', e => e.preventDefault());
+byId('modes').addEventListener('click', e => { if (e.target.dataset.mode) { mode = e.target.dataset.mode; render(); } });
+byId('reading').addEventListener('submit', e => {
+  e.preventDefault();
+  if (!result) return;
+  const key = byId('reading-axis').value;
+  const reading = Math.round(byId('reading-value').valueAsNumber * 1000);
+  const [lo, hi, , , , error] = input[key];
+  const nextLo = Math.max(lo, reading - error);
+  const nextHi = Math.min(hi, reading + error);
+  const status = byId('reading-status');
+  if (nextLo > nextHi) {
+    status.textContent = 'Lecture incompatible avec les bornes actuelles.';
+    return;
+  }
+  byId(key + '0').value = nextLo / 1000;
+  byId(key + '1').value = nextHi / 1000;
+  status.textContent = 'Bornes resserrées à [' + mm(nextLo) + ' ; ' + mm(nextHi) + '] mm. Le scénario réinitialise les cotes.';
+  update();
+});
+byId('download').addEventListener('click', () => {
+  const url = URL.createObjectURL(new Blob([JSON.stringify({ units: 'µm', preset: selected, input, result }, null, 2)], { type: 'application/json' }));
+  Object.assign(document.createElement('a'), { href: url, download: 'diagnostic-reconstruct.json' }).click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+});
+canvas.addEventListener('pointerdown', e => { pointer = [e.clientX,e.clientY]; canvas.setPointerCapture(e.pointerId); });
+canvas.addEventListener('pointermove', e => {
+  if (!pointer) return;
+  yaw += (e.clientX - pointer[0]) / 110;
+  tilt += (e.clientY - pointer[1]) / 110;
+  pointer = [e.clientX,e.clientY]; draw();
+});
+for (const name of ['pointerup','pointercancel','lostpointercapture']) canvas.addEventListener(name, () => { pointer = null; });
+function scaleZoom(factor) { zoom = Math.max(0.45, Math.min(2.8, zoom * factor)); }
+canvas.addEventListener('wheel', e => { e.preventDefault(); scaleZoom(e.deltaY < 0 ? 1.1 : 1/1.1); draw(); }, { passive: false });
+canvas.addEventListener('keydown', e => {
+  const actions = { ArrowLeft: () => yaw -= 0.1, ArrowRight: () => yaw += 0.1, ArrowUp: () => tilt -= 0.1, ArrowDown: () => tilt += 0.1, '+': () => scaleZoom(1.1), '-': () => scaleZoom(1/1.1) };
+  if (!actions[e.key]) return;
+  e.preventDefault(); actions[e.key](); draw();
+});
+new ResizeObserver(draw).observe(canvas);
+load('guide');
+
+</script></html>
