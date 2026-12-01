@@ -1,0 +1,6 @@
+import test from 'node:test';import assert from 'node:assert/strict';import{evaluate,initialAxes}from'../src/engine.js';
+test('PDF example exposes interference and finds a robust grid dimension',()=>{const r=evaluate(initialAxes[0]);assert.ok(Math.abs(r.min+.1)<1e-8);assert.ok(Math.abs(r.max-.7)<1e-8);assert.equal(r.solution,29.5);const fit=evaluate({...initialAxes[0],nominal:r.solution});assert.equal(fit.safe,true);assert.ok(Math.abs(fit.min-.1)<1e-8);assert.ok(Math.abs(fit.max-.9)<1e-8)});
+test('a too-coarse grid has no false robust solution',()=>{assert.equal(evaluate({...initialAxes[0],grid:1}).feasible,false)});
+test('infeasible bounds direct the user to remesure',()=>{assert.equal(evaluate({...initialAxes[0],housingMin:29,housingMax:31}).feasible,false)});
+test('invalid or incomplete values do not produce a verdict',()=>{for(const update of [{nominal:NaN},{housingMin:31},{grid:0},{tolerance:-1},{maxClearance:0}])assert.equal(evaluate({...initialAxes[0],...update}).valid,false)});
+test('selected robust solutions respect every extreme on each axis',()=>{for(const a of initialAxes){const r=evaluate(a);const b=evaluate({...a,nominal:r.solution});assert.ok(b.min>=a.minClearance-1e-8);assert.ok(b.max<=a.maxClearance+1e-8)}});
